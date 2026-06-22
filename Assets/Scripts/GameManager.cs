@@ -11,25 +11,29 @@ public class GameManager : MonoBehaviour
     private int coinsCollected = 0;
 
     [Header("UI")]
-    public TMP_Text coinText;
+    public TextMeshProUGUI coinText;
     public GameObject winPanel;
     public GameObject deathPanel;
     public GameObject exitDoor;
 
+    [Header("Звуки")]
+    public AudioClip coinSound;
+    private AudioSource audioSource;
+
     void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        Instance = this;
+        audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.playOnAwake = false;
     }
 
     void Start()
     {
         coinsCollected = 0;
-        winPanel.SetActive(false);
-        deathPanel.SetActive(false);
-
-        if (exitDoor != null)
-            exitDoor.SetActive(false);
+        
+        if (winPanel != null) winPanel.SetActive(false);
+        if (deathPanel != null) deathPanel.SetActive(false);
+        if (exitDoor != null) exitDoor.SetActive(false);
 
         Time.timeScale = 1f;
         UpdateUI();
@@ -39,10 +43,24 @@ public class GameManager : MonoBehaviour
     {
         coinsCollected++;
         UpdateUI();
+        Debug.Log("Монета собрана! Всего: " + coinsCollected);
 
         if (coinsCollected >= totalCoins)
         {
             ShowExit();
+        }
+    }
+
+    public void PlayCoinSound()
+    {
+        if (coinSound != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(coinSound);
+            Debug.Log("Звук монеты проигран");
+        }
+        else
+        {
+            Debug.Log("Звук не проигран: coinSound=" + coinSound + ", audioSource=" + audioSource);
         }
     }
 
@@ -51,6 +69,7 @@ public class GameManager : MonoBehaviour
         if (exitDoor != null)
         {
             exitDoor.SetActive(true);
+            Debug.Log("Выход открыт!");
         }
     }
 
@@ -62,13 +81,13 @@ public class GameManager : MonoBehaviour
 
     public void PlayerDied()
     {
-        deathPanel.SetActive(true);
+        if (deathPanel != null) deathPanel.SetActive(true);
         Time.timeScale = 0f;
     }
 
     public void PlayerReachedExit()
     {
-        winPanel.SetActive(true);
+        if (winPanel != null) winPanel.SetActive(true);
         Time.timeScale = 0f;
     }
 

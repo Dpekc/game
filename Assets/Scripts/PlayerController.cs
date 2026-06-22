@@ -63,12 +63,16 @@ public class PlayerController : MonoBehaviour
             isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
     }
 
-   private void OnTriggerEnter2D(Collider2D other)
+  private void OnTriggerEnter2D(Collider2D other)
 {
     if (other.CompareTag("Coin"))
     {
         if (GameManager.Instance != null)
+        {
+            GameManager.Instance.PlayCoinSound();
             GameManager.Instance.AddCoin();
+        }
+        
         Destroy(other.gameObject);
     }
     else if (other.CompareTag("Spike"))
